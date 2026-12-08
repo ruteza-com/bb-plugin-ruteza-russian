@@ -21,8 +21,10 @@ export function createLexicon(custom: string = '') {
   const get = (source: string): string | undefined => {
     const key = phraseKey(source);
     if (!key || !/[A-Za-z]/u.test(key)) return;
-    const variable = variableLabel(key);
-    if (variable && !overrides.has(key)) return variable;
+    const label = (value: string) => words.get(phraseKey(value)) ?? variableLabel(value, nested => words.get(phraseKey(nested)) ?? nested) ?? value;
+    const variable = variableLabel(key, label);
+    if (variable && !words.has(key)) return variable;
+    if (/^\d+ (?:minutes?|hours?|processors?|projects?)$/.test(key) && !overrides.has(key)) return variable;
     const translated = words.get(key);
     if (translated && translated !== key) return source.replace(/\S(?:[\s\S]*\S)?/u, translated);
     // Keyboard hints and counts belong to the host. Translate the label only.
@@ -30,7 +32,7 @@ export function createLexicon(custom: string = '') {
     if (hint && words.has(hint[1].trim())) return `${words.get(hint[1].trim())} ${hint[2]}`;
     const count = key.match(/^(.+?)\s+\((\d+)\)$/u);
     if (count && words.has(count[1])) return `${words.get(count[1])} (${count[2]})`;
-    return variableLabel(key);
+    return variableLabel(key, label);
   };
   return { get, error, size: words.size };
 }

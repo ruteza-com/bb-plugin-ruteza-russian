@@ -78,3 +78,77 @@ test('Russian settings search links to the correct settings without rewriting th
  assert.equal(field.value,'перезапуска');const link=dom.window.document.querySelector('section[aria-label="Поиск настроек на русском"] a')!;
  assert.equal(link.getAttribute('href'),'/settings');assert.match(link.textContent!,/перезапуска/);run.stop();assert.equal(dom.window.document.querySelector('section'),null);
 });
+
+
+test('New action, catalogue badge and a custom override have distinct meanings', async () => {
+ const dom=page('<button>New</button><div class="badge">New</div><button class="card">Plugin <span>New</span></button>');
+ const doc=dom.window.document;const run=localizeWindow(doc);
+ await wait();run.refresh();assert.equal(doc.querySelector('button')!.textContent,'Создать');
+ assert.equal(doc.querySelector('.badge')!.textContent,'Новинка');
+ assert.equal(doc.querySelector('.card span')!.textContent,'Новинка');
+ run.stop();assert.equal(doc.querySelector('button')!.textContent,'New');
+ const override=localizeWindow(doc,'{"New":"Новый"}');assert.equal(doc.querySelector('button')!.textContent,'Новый');override.stop();
+});
+test('dynamic shortcut hints translate actions and preserve actual key bindings',()=>{
+ const doc=page('<button aria-label="Record shortcut for Open thread 7, current shortcut ⌘ 7">Edit</button><button title="Reset shortcut for Search threads">Reset</button>').window.document;
+ const run=localizeWindow(doc);
+ assert.equal(doc.querySelector('button')!.getAttribute('aria-label'),'Назначить сочетание для «Открыть чат 7». Сейчас: ⌘ 7');
+ assert.equal(doc.querySelectorAll('button')[1].title,'Сбросить сочетание для «Поиск чатов»');
+ run.stop();assert.equal(doc.querySelector('button')!.getAttribute('aria-label'),'Record shortcut for Open thread 7, current shortcut ⌘ 7');
+});
+test('catalogue and provider hints retain names while translating their action',()=>{
+ const lexicon=createLexicon();
+ assert.equal(lexicon.get('Refresh BB Community'),'Обновить BB Community');
+ assert.equal(lexicon.get('Русский BB · Рутеза plugin details'),'О плагине «Русский BB · Рутеза»');
+ assert.equal(lexicon.get('Collapse finished Claude Code turns'),'Сворачивать завершённые этапы Claude Code');
+ assert.equal(lexicon.get('Show Provider usage in footer'),'Показывать «Расход и лимиты» внизу боковой панели');
+ assert.equal(lexicon.get('Add variable'),'Добавить переменную');
+});
+test('command examples, source syntax and field values remain usable',()=>{
+ const doc=page('<p>bb account login</p><p>gh auth token --hostname github.com</p><p>path:&lt;directory&gt;</p><code>Match case</code><input value="New" placeholder="Search agents">').window.document;
+ const run=localizeWindow(doc);
+ assert.deepEqual([...doc.querySelectorAll('p')].map(p=>p.textContent),['bb account login','gh auth token --hostname github.com','path:<directory>']);
+ assert.equal(doc.querySelector('input')!.value,'New');assert.equal(doc.querySelector('input')!.placeholder,'Поиск агентов');assert.equal(doc.querySelector('code')!.textContent,'Match case');run.stop();
+});
+test('new host labels replace prior translated labels without leaving stale language',async()=>{
+ const doc=page('<button aria-label="Refresh BB Community">New</button>').window.document;
+ const run=localizeWindow(doc);const button=doc.querySelector('button')!;
+ button.firstChild!.textContent='Match case';button.setAttribute('aria-label','Actions for Codex');await wait();
+ assert.equal(button.textContent,'Учитывать регистр');assert.equal(button.getAttribute('aria-label'),'Действия: Codex');
+ run.stop();assert.equal(button.textContent,'Match case');assert.equal(button.getAttribute('aria-label'),'Actions for Codex');
+});
+
+test('rich editor placeholders translate without touching the editable document or typed text',async()=>{
+ const doc=page('<div contenteditable="true" role="textbox" translate="no" aria-label="Ask anything." data-placeholder="Ask anything."><p class="is-empty is-editor-empty" data-placeholder="Ask anything."><br></p></div>').window.document;
+ const editor=doc.querySelector('div')!,para=doc.querySelector('p')!;const run=localizeWindow(doc);
+ assert.equal(editor.getAttribute('aria-label'),'Напишите запрос.');assert.equal(editor.getAttribute('data-placeholder'),'Напишите запрос.');assert.equal(para.getAttribute('data-placeholder'),'Ask anything.');assert.equal((editor as HTMLElement).style.getPropertyValue('--ruteza-editor-placeholder'),'"Напишите запрос."');assert.equal(para.textContent,'');
+ para.textContent='Save General New';await wait();assert.equal(para.textContent,'Save General New');
+ run.stop();assert.equal(para.textContent,'Save General New');assert.equal(editor.getAttribute('data-placeholder'),'Ask anything.');assert.equal((editor as HTMLElement).style.getPropertyValue('--ruteza-editor-placeholder'),'');
+});
+test('unavailable AI services and permissions explain the state instead of mistranslating the action',()=>{
+ const lexicon=createLexicon();
+ assert.match(lexicon.get('Branch names follow the title. Nothing is ready, so bb falls back.')!,/резервный способ BB/);
+ assert.equal(lexicon.get('Notifications alt+T'),'Уведомления alt+T');
+ assert.equal(lexicon.get('Could not load models for Codex. Local host daemon is not initialized.'),'Не удалось загрузить модели Codex. Локальный фоновый процесс BB ещё не запущен.');
+ assert.equal(lexicon.get('bb account'),'Аккаунт BB');assert.equal(lexicon.get('bb account login'),undefined);
+});
+
+test('lazy account-pool text is translated as a complete explanation, not an Add prefix',()=>{
+ const doc=page('<p>Add a Claude or Codex account and threads on every machine will route through it. Your machine\'s own login keeps working until then.</p><button aria-label="Add Gemini CLI">Add Gemini CLI</button><p>Hub accepting · 0 in flight · used by no machines</p>').window.document;
+ const run=localizeWindow(doc);
+ assert.match(doc.querySelector('p')!.textContent!,/^Добавьте аккаунт Claude или Codex/);assert.doesNotMatch(doc.querySelector('p')!.textContent!,/ a Claude or /);
+ assert.equal(doc.querySelector('button')!.textContent,'Добавить Gemini CLI');assert.match(doc.querySelectorAll('p')[1].textContent!,/в работе: 0/);assert.match(doc.querySelectorAll('p')[1].textContent!,/компьютеры не подключены/);run.stop();
+});
+test('permission picker and its tooltip use the same permission name',()=>{
+ const lexicon=createLexicon();assert.equal(lexicon.get('Accept Edits'),'Разрешать правки');
+ assert.match(lexicon.get('Permission mode: Accept Edits - No sandbox and no approvals — the agent can run anything on your machine.')!,/^Режим разрешений: Разрешать правки — Изоляция/);
+});
+
+test('React text fragments translate as one sentence and track subsequent numeric changes',async()=>{
+ const doc=page('<p></p>').window.document;const para=doc.querySelector('p')!;
+ const pieces=['Hub ','accepting',' · ','0',' in flight · used by ','no machines'].map(t=>doc.createTextNode(t));para.append(...pieces);
+ const run=localizeWindow(doc);assert.equal(para.textContent,'Центр пула принимает запросы · в работе: 0 · компьютеры не подключены');
+ run.refresh();assert.equal(para.textContent,'Центр пула принимает запросы · в работе: 0 · компьютеры не подключены');
+ pieces[3].data='2';await wait();assert.equal(para.textContent,'Центр пула принимает запросы · в работе: 2 · компьютеры не подключены');
+ run.stop();assert.equal(para.textContent,'Hub accepting · 2 in flight · used by no machines');
+});
