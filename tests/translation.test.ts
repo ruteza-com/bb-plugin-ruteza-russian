@@ -170,3 +170,15 @@ test('store card controls translate install counts, built-in states and plugin n
  assert.equal(buttons[3].title,'Настройки плагина «Русский BB · Рутеза»');
  run.stop();assert.equal(buttons[2].title,'Install ACP providers — 1 001 installs');
 });
+
+
+test('installed plugin cards translate full descriptions and technical names, including content loaded later',async()=>{
+ const dom=page('<main><h2>Storage &amp; retention <span>[Experimental]</span></h2><p>Inspect machine storage and automatically archive, move to cold storage, or delete old threads.</p><h2>Project checkout</h2><h2>Secrets</h2></main>');
+ dom.reconfigure({url:'http://localhost/plugins?view=installed'});const doc=dom.window.document;const run=localizeWindow(doc);
+ assert.match(doc.querySelector('h2')!.textContent!,/Хранение и очистка данных/);assert.match(doc.querySelector('p')!.textContent!,/Просматривайте занятое место/);
+ assert.equal(doc.querySelectorAll('h2')[1].textContent,'Рабочая копия проекта');assert.equal(doc.querySelectorAll('h2')[2].textContent,'Секреты');
+ const p=doc.createElement('p');p.textContent='Switch servers, add one, or sign in to bb Connect from the sidebar footer in bb Desktop and the mobile app.';doc.querySelector('main')!.append(p);await wait();assert.match(p.textContent!,/Переключайтесь между серверами/);run.stop();assert.match(p.textContent!,/^Switch servers/);
+});
+test('missing text on plugin pages is included in local diagnostics',()=>{
+ const dom=page('<p>A new untranslated plugin description</p>');dom.reconfigure({url:'http://localhost/plugins?view=installed'});const run=localizeWindow(dom.window.document);assert.ok(run.report().unknown.includes('A new untranslated plugin description'));run.stop();
+});
