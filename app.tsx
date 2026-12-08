@@ -21,14 +21,14 @@ function RussianSettings() {
   const [report, setReport] = useState<LanguageReport>();
   const { values } = useSettings();
   return <section aria-label="Проверка русского интерфейса" style={{ display: 'grid', gap: 12 }}>
-    <p>Самостоятельный переводчик Рутезы. Версия 0.2.0. Встроенный словарь: {phraseCount} фраз.</p>
+    <p>Самостоятельный переводчик Рутезы. Версия 0.2.1. Встроенный словарь: {phraseCount} фраз.</p>
     <p>Перевод работает на этом компьютере без отправки текста во внешние сервисы. Код, терминалы, поля ввода и сообщения в чатах сохраняются.</p>
     <p>Состояние: {values?.rutezaEnabled === false ? 'выключен' : 'включён'}.</p>
     <button type="button" onClick={() => { active?.refresh(); setReport(active?.report()); }}>Проверить открытый раздел</button>
     {report && <div aria-live="polite"><p>Замен: {report.replacements}. Фраз для проверки: {report.unknown.length}.</p>{report.error && <p role="alert">Ошибка дополнительных переводов: {report.error}</p>}
     <details><summary>Фразы для проверки</summary><ul>{report.unknown.map(text => <li key={text} translate="no">{text}</li>)}</ul></details></div>}
     <p>Плагин переводит интерфейс BB. Системное меню macOS и встроенные страницы внешних сайтов управляются самими приложениями.</p>
-    <a href="https://ruteza.com/rutezaai/russianbb/" target="_blank" rel="noreferrer">Русский BB от Рутезы</a>
+    <a href="https://ruteza.com/ruteza-ai/russian-bb/" target="_blank" rel="noreferrer">Русский BB от Рутезы</a>
   </section>;
 }
 export default definePluginApp(app => {

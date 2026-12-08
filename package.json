@@ -1,22 +1,22 @@
 {
   "name": "bb-plugin-ruteza-russian",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "type": "module",
   "license": "MIT",
   "author": {
-    "name": "Рутеза",
+    "name": "Ruteza",
     "url": "https://ruteza.com/"
   },
-  "description": "Русский интерфейс BB от Рутезы: настройки, навигация и пояснения без сетевого перевода.",
+  "description": "Настройки, навигация и подсказки BB на русском. Локально, бесплатно, без отправки текста во внешние сервисы.",
   "engines": {
     "bb": ">=0.51.0",
     "bbPluginSdk": ">=0.6.216"
   },
   "bb": {
     "name": "Русский BB · Рутеза",
-    "description": "Русский интерфейс BB от Рутезы: настройки, навигация и пояснения без сетевого перевода.",
+    "description": "Настройки, навигация и подсказки BB на русском. Локально, бесплатно, без отправки текста во внешние сервисы.",
     "branding": {
-      "icon": "Languages"
+      "icon": "./icon.svg"
     },
     "server": "./server.ts",
     "app": "./app.tsx"
@@ -25,7 +25,7 @@
     "type": "git",
     "url": "https://github.com/ruteza-com/bb-plugin-ruteza-russian.git"
   },
-  "homepage": "https://ruteza.com/rutezaai/russianbb/",
+  "homepage": "https://ruteza.com/ruteza-ai/russian-bb/",
   "bugs": {
     "url": "https://github.com/ruteza-com/bb-plugin-ruteza-russian/issues"
   },
@@ -36,7 +36,12 @@
     "localization"
   ],
   "bbMarketplace": {
-    "category": "themes-and-appearance"
+    "category": "themes-and-appearance",
+    "screenshots": [
+      "./Изображения/Обложка BB.png",
+      "./Изображения/BB на русском.jpg",
+      "./Изображения/Настройки переводчика.jpg"
+    ]
   },
   "scripts": {
     "build": "bb plugin build .",
@@ -58,6 +63,8 @@
     "README.md",
     "LICENSE",
     "THIRD_PARTY_NOTICES.md",
-    "PLUGIN_OVERVIEW.md"
+    "PLUGIN_OVERVIEW.md",
+    "icon.svg",
+    "Изображения/"
   ]
 }
