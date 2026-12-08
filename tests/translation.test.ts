@@ -65,7 +65,7 @@ test('missing phrases stay local and are visible in diagnostics',()=>{
 test('numbered actions and service-specific descriptions retain variable values',()=>{
   const lexicon=createLexicon();
   assert.equal(lexicon.get('Open thread 7'),'Открыть чат 7');
-  assert.equal(lexicon.get('12 processors'),'12 процессоров');
+  assert.equal(lexicon.get('12 processors'),'12 ядер процессора');
   assert.equal(lexicon.get('21 minutes'),'21 минута');
   assert.equal(lexicon.get('Branch names follow the title. Using Codex.'),'Названия веток формируются по заголовку. Используется Codex.');
 });
@@ -181,4 +181,56 @@ test('installed plugin cards translate full descriptions and technical names, in
 });
 test('missing text on plugin pages is included in local diagnostics',()=>{
  const dom=page('<p>A new untranslated plugin description</p>');dom.reconfigure({url:'http://localhost/plugins?view=installed'});const run=localizeWindow(dom.window.document);assert.ok(run.report().unknown.includes('A new untranslated plugin description'));run.stop();
+});
+
+test('provider installation failures cannot be mistaken for an installed plugin', () => {
+ const dom=page('<div role="alert"><h2>Codex not installed</h2><p>Install Codex before starting a thread.</p><button>Install Codex</button></div>');
+ const run=localizeWindow(dom.window.document);const alert=dom.window.document.querySelector('[role="alert"]')!;
+ assert.equal(alert.querySelector('h2')!.textContent,'Codex не установлен');
+ assert.equal(alert.querySelector('p')!.textContent,'Установите Codex перед созданием чата.');
+ assert.equal(alert.querySelector('button')!.textContent,'Установить «Codex»');
+ run.stop();assert.equal(alert.querySelector('h2')!.textContent,'Codex not installed');
+});
+test('plugin overview sentences translate together while commands and link targets keep their identity', () => {
+ const dom=new JSDOM('<div data-plugin-overview><h3>Requirements</h3><p>Install the agent CLI on the host: <code>grok</code>, <code>opencode</code>, <code>omp</code>, <code>hermes</code>, <code>agy</code>, or <code>fx</code>.</p><p>A <code>Custom agents</code> setting. Add any other ACP agent as a JSON array with an <code>id</code>, a <code>displayName</code>, and a <code>command</code>.</p><p>Install a newly documented agent before following these steps.</p></div><div data-message-id="user"><p>Install Codex before starting a thread.</p></div>',{url:'http://bb.test/plugins/provider-acp'});
+ const doc=dom.window.document,codes=[...doc.querySelectorAll('code')],original=codes.map(c=>c.textContent);const run=localizeWindow(doc);
+ assert.equal(doc.querySelector('h3')!.textContent,'Требования');
+ assert.equal(doc.querySelectorAll('[data-plugin-overview] p')[0].textContent,'Установите CLI нужного агента на компьютер выполнения: grok, opencode, omp, hermes, agy или fx.');
+ assert.match(doc.querySelectorAll('[data-plugin-overview] p')[1].textContent!,/^Параметр Custom agents/);
+ assert.equal(doc.querySelectorAll('[data-plugin-overview] p')[2].textContent,'Install a newly documented agent before following these steps.');
+ assert.ok(run.report().unknown.includes('Install a newly documented agent before following these steps.'));
+ assert.equal(doc.querySelector('[data-message-id]')!.textContent,'Install Codex before starting a thread.');
+ assert.deepEqual([...doc.querySelectorAll('code')],codes);assert.deepEqual(codes.map(c=>c.textContent),original);run.stop();
+ assert.match(doc.querySelector('[data-plugin-overview] p')!.textContent!,/^Install the agent CLI/);
+});
+test('native select options, catalogue categories and lowercase ACP names translate without changing values', () => {
+ const dom=page('<select><option value="none">No limit</option></select><h2>Tasks &amp; Workflows</h2><button aria-label="Add fast-agent">Add</button>');
+ const doc=dom.window.document,run=localizeWindow(doc);
+ assert.equal(doc.querySelector('option')!.textContent,'Без ограничений');assert.equal(doc.querySelector('option')!.value,'none');
+ assert.equal(doc.querySelector('h2')!.textContent,'Задачи и автоматизация');assert.equal(doc.querySelector('button')!.getAttribute('aria-label'),'Добавить fast-agent');
+ run.stop();assert.equal(doc.querySelector('option')!.textContent,'No limit');
+});
+
+test('BB page titles translate and restore without renaming a user thread', () => {
+ const dom=new JSDOM('<title>Storage &amp; retention [Experimental] · Plugins</title><h1>Storage &amp; retention</h1>',{url:'http://bb.test/plugins/bb--storage-retention'});
+ const run=localizeWindow(dom.window.document);assert.equal(dom.window.document.title,'Хранение и очистка данных [Экспериментальный] · Плагины');
+ run.stop();assert.equal(dom.window.document.title,'Storage & retention [Experimental] · Plugins');
+ const chat=new JSDOM('<title>Settings</title><main data-thread-id="user">Settings</main>',{url:'http://bb.test/threads/user'});const other=localizeWindow(chat.window.document);
+ assert.equal(chat.window.document.title,'Settings');assert.equal(chat.window.document.querySelector('main')!.textContent,'Settings');other.stop();
+});
+
+test('plugin capability and screenshot labels translate without touching user-image descriptions', () => {
+ const dom=page('<img alt="Command"><div aria-label="Screenshot 2 of 6"></div><p>Skill this plugin adds to your agents</p><div data-message-id="user"><img alt="Command"></div>');
+ const doc=dom.window.document,run=localizeWindow(doc);
+ assert.equal(doc.querySelector('img')!.alt,'Команда');assert.equal(doc.querySelector('[aria-label]')!.getAttribute('aria-label'),'Снимок 2 из 6');
+ assert.equal(doc.querySelector('p')!.textContent,'Навык, который плагин предоставляет вашим агентам');assert.equal(doc.querySelector('[data-message-id] img')!.getAttribute('alt'),'Command');run.stop();
+ assert.equal(doc.querySelector('img')!.alt,'Command');
+});
+
+test('an overview starting with a command translates without inserting text before protected code', () => {
+ const dom=page('<div data-plugin-overview><p><code>bb account status</code> shows the account and <code>bb account logout</code> signs out. Signing out revokes the server credential on getbb.app, so remote access and hosted services stop until you sign in again. Add <code>--json</code> to any command for machine-readable output.</p></div>');
+ const doc=dom.window.document,run=localizeWindow(doc);
+ assert.match(doc.querySelector('p')!.textContent!,/^bb account status показывает аккаунт/);
+ assert.equal(doc.querySelector('code')!.textContent,'bb account status');run.stop();
+ assert.match(doc.querySelector('p')!.textContent!,/^bb account status shows the account/);
 });

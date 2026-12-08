@@ -18,6 +18,10 @@ export function createLexicon(custom: string = '') {
       overrides.add(phraseKey(en));
     }
   } catch (reason) { error = String(reason); }
+  const exact = (source: string): string | undefined => {
+    const translated = words.get(phraseKey(source));
+    return translated && translated !== phraseKey(source) ? source.replace(/\S(?:[\s\S]*\S)?/u, translated) : undefined;
+  };
   const get = (source: string): string | undefined => {
     const key = phraseKey(source);
     if (!key || !/[A-Za-z]/u.test(key)) return;
@@ -34,5 +38,5 @@ export function createLexicon(custom: string = '') {
     if (count && words.has(count[1])) return `${words.get(count[1])} (${count[2]})`;
     return variableLabel(key, label);
   };
-  return { get, error, size: words.size };
+  return { get, exact, error, size: words.size };
 }

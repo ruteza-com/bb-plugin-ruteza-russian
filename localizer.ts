@@ -7,7 +7,7 @@ const excluded = [
   '.monaco-editor','.cm-editor','.xterm','.prose','.markdown-body','[data-message-id]',
   '[data-thread-id]','[data-project-id]','a[href^="/projects/"]','a[href^="/threads/"]','[data-testid*="message-content"]',
 ].join(',');
-const attributes = ['aria-label', 'title', 'placeholder', 'data-tooltip', 'data-tooltip-content', 'data-placeholder'];
+const attributes = ['alt', 'aria-label', 'title', 'placeholder', 'data-tooltip', 'data-tooltip-content', 'data-placeholder'];
 type Patch = { original: string; rendered: string; write: (value: string) => void; read: () => string };
 export type LanguageReport = { replacements: number; unknown: string[]; dictionary: number; error: string | null };
 
@@ -33,6 +33,7 @@ export function localizeWindow(doc: Document, custom = '', keepNames = '') {
     if (node.closest('[data-sidebar-thread-row], [data-sidebar-project-row], [data-testid="thread-title"]')) return false;
     return true;
   };
+  const lookup = (source: string, element: Element | null): string | undefined => element?.closest('[data-plugin-overview]') ? lexicon.exact(source) : lexicon.get(source);
   const shouldKeep = (text: string) => keep.has(phraseKey(text));
   const patch = (owner: Text | Element, slot: string, value: string, read: () => string, write: (next: string) => void) => {
     if (shouldKeep(value)) return;
@@ -43,7 +44,7 @@ export function localizeWindow(doc: Document, custom = '', keepNames = '') {
     const source = previous?.original ?? current;
     const machineLink = owner instanceof view.Element && owner.matches('a[href^="/settings/machines/"]') && ['aria-label', 'title'].includes(slot) ? source.match(/^Open (.+)$/u) : null;
     const translated = machineLink ? `Открыть компьютер «${machineLink[1]}»` : phraseKey(source) === 'New' && !customHasNew && owner instanceof view.Text && ['New', ...(previous?.rendered === 'Создать' ? ['Создать'] : [])].includes(phraseKey(owner.parentElement?.closest('button,[role="button"],[role="menuitem"]')?.textContent ?? ''))
-      ? source.replace(/\S(?:[\s\S]*\S)?/u, 'Создать') : lexicon.get(source);
+      ? source.replace(/\S(?:[\s\S]*\S)?/u, 'Создать') : lookup(source, owner instanceof view.Element ? owner : owner.parentElement);
     if (translated === undefined || translated === source) {
       if (/^\/(?:settings|plugins)(?:\/|$)/u.test(doc.location.pathname) && /[A-Za-z]{3}/u.test(source) && !/[А-Яа-яЁё@]/u.test(source) && source.length < 1800 && !/https?:|\b[A-Za-z0-9_-]{30,}\b/u.test(source)) missed.add(phraseKey(source));
       return;
@@ -84,7 +85,7 @@ export function localizeWindow(doc: Document, custom = '', keepNames = '') {
     if (parts.length < 2) return false;
     const source = parts.map(p => p.source).join('');
     if (source.length > 1800 || shouldKeep(source)) return false;
-    const translated = lexicon.get(source);
+    const translated = lookup(source, element);
     if (!translated) return false;
     const fixed = parts.filter(p => p.fixed);
     let offset = 0;
@@ -120,6 +121,9 @@ export function localizeWindow(doc: Document, custom = '', keepNames = '') {
     if (disposed || !doc.body) return;
     observer.disconnect();
     missed.clear();
+    if (/^\/(?:settings|plugins|skills)(?:\/|$)/u.test(doc.location.pathname)) {
+      patch(doc.documentElement, 'document-title', doc.title, () => doc.title, value => { doc.title = value; });
+    }
     const walker = doc.createTreeWalker(doc.body, view.NodeFilter.SHOW_ELEMENT);
     const nodes: Element[] = [doc.body];
     while (walker.nextNode()) nodes.push(walker.currentNode as Element);

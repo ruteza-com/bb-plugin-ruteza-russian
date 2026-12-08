@@ -6,7 +6,7 @@
 
 Плагин разработан [Рутезой](https://ruteza.com/?utm_source=github&utm_medium=readme&utm_campaign=russian_bb). Создаём прикладные инструменты для работы с ИИ и автоматизации бизнеса.
 
-**[Скачать ZIP · 0.2.7](https://github.com/ruteza-com/bb-plugin-ruteza-russian/releases/download/v0.2.7/bb-plugin-ruteza-russian-0.2.7.zip)** · [Установка](#установка) · [Страница продукта](https://ruteza.com/ruteza-ai/russian-bb/?utm_source=github&utm_medium=readme&utm_campaign=russian_bb) · [Сообщить об ошибке](https://github.com/ruteza-com/bb-plugin-ruteza-russian/issues)
+**[Скачать ZIP · 0.2.8](https://github.com/ruteza-com/bb-plugin-ruteza-russian/releases/download/v0.2.8/bb-plugin-ruteza-russian-0.2.8.zip)** · [Установка](#установка) · [Страница продукта](https://ruteza.com/ruteza-ai/russian-bb/?utm_source=github&utm_medium=readme&utm_campaign=russian_bb) · [Сообщить об ошибке](https://github.com/ruteza-com/bb-plugin-ruteza-russian/issues)
 
 Бесплатно · MIT · Проверено с BB 0.51.0 на macOS.
 
@@ -24,7 +24,7 @@
 
 ## Установка
 
-Проверенная версия: **плагин 0.2.7 + BB 0.51.0 на macOS**. Совместимость с более новой версией BB проверяйте после обновления. Если установлен другой переводчик, отключите его.
+Проверенная версия: **плагин 0.2.8 + BB 0.51.0 на macOS**. Совместимость с более новой версией BB проверяйте после обновления. Если установлен другой переводчик, отключите его.
 
 ### Через каталог BB
 
@@ -36,7 +36,7 @@
 
 ### Из ZIP — без терминала
 
-1. [Скачайте архив 0.2.7](https://github.com/ruteza-com/bb-plugin-ruteza-russian/releases/download/v0.2.7/bb-plugin-ruteza-russian-0.2.7.zip) и распакуйте в постоянную папку.
+1. [Скачайте архив 0.2.8](https://github.com/ruteza-com/bb-plugin-ruteza-russian/releases/download/v0.2.8/bb-plugin-ruteza-russian-0.2.8.zip) и распакуйте в постоянную папку.
 2. Откройте настройки плагинов BB и выберите установку локального плагина из этой папки.
 3. Подтвердите установку и обновите окно BB. Не удаляйте папку после установки.
 
@@ -45,16 +45,16 @@
 В настройках плагинов укажите источник:
 
 ```text
-git:https://github.com/ruteza-com/bb-plugin-ruteza-russian.git@^0.2.7
+git:https://github.com/ruteza-com/bb-plugin-ruteza-russian.git@^0.2.8
 ```
 
-Проверьте владельца `ruteza-com`, подтвердите установку и обновите окно BB. Диапазон `^0.2.7` отслеживает совместимые версии 0.2.x; установку обновления пользователь подтверждает в BB.
+Проверьте владельца `ruteza-com`, подтвердите установку и обновите окно BB. Диапазон `^0.2.8` отслеживает совместимые версии 0.2.x; установку обновления пользователь подтверждает в BB.
 
 <details>
 <summary>Установка через командную строку</summary>
 
 ```sh
-bb plugin install git:https://github.com/ruteza-com/bb-plugin-ruteza-russian.git@^0.2.7
+bb plugin install git:https://github.com/ruteza-com/bb-plugin-ruteza-russian.git@^0.2.8
 ```
 
 </details>
@@ -71,7 +71,7 @@ bb plugin install git:https://github.com/ruteza-com/bb-plugin-ruteza-russian.git
 
 ## Обновления
 
-В 0.2.7 исправлены пропуски в описаниях установленных плагинов и неточные названия разделов. Диагностика непереведённых строк теперь охватывает и карточки плагинов.
+В 0.2.8 расширен перевод настроек, карточек и подробных обзоров встроенных плагинов. Исправлены технические термины, подписи меню и сообщения об установке. Заголовки служебных окон также переводятся. Команды, идентификаторы и пользовательские данные сохраняются.
 
 В 0.2.4 исправлены формулировки настроек и пояснений, динамические подписи кнопок и сочетаний клавиш. «New» различается по контексту: «Новинка» в карточке и «Создать» на кнопке действия. Переводятся служебные подсказки поля запроса, при этом введённый текст и команды сохраняются.
 
