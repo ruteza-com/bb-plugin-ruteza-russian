@@ -21,7 +21,7 @@ function RussianSettings() {
   const [report, setReport] = useState<LanguageReport>();
   const { values } = useSettings();
   return <section aria-label="Проверка русского интерфейса" style={{ display: 'grid', gap: 12 }}>
-    <p>Самостоятельный переводчик Рутезы. Версия 0.2.3. Встроенный словарь: {phraseCount} фраз.</p>
+    <p>Самостоятельный переводчик Рутезы. Версия 0.2.4. Встроенный словарь: {phraseCount} фраз.</p>
     <p>Перевод работает на этом компьютере без отправки текста во внешние сервисы. Код, терминалы, поля ввода и сообщения в чатах сохраняются.</p>
     <p>Состояние: {values?.rutezaEnabled === false ? 'выключен' : 'включён'}.</p>
     <button type="button" onClick={() => { active?.refresh(); setReport(active?.report()); }}>Проверить открытый раздел</button>

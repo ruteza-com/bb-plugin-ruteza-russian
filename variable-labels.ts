@@ -1,9 +1,19 @@
 const plural = (n: string, one: string, few: string, many: string) => {
-  const value = Number(n), last = value % 10, tail = value % 100;
+  const value = Number(n.replace(/\s+/gu, '')), last = value % 10, tail = value % 100;
   return `${n} ${last === 1 && tail !== 11 ? one : last >= 2 && last <= 4 && (tail < 12 || tail > 14) ? few : many}`;
 };
 export function variableLabel(source: string, label: (value: string) => string = value => value): string | undefined {
+  const installMeta = (value: string) => value === 'Built in' ? 'встроенный плагин' : value === 'New' ? 'новинка' : plural(value.replace(/ installs$/, ''), 'установка', 'установки', 'установок');
   const rules: [RegExp, (...args: string[]) => string][] = [
+    [/^Open (.{1,120}) details$/, name => `Открыть описание «${label(name)}»`],
+    [/^Install (.+?)(?: — (Built in|New|[\d\s,.]+ installs))?$/, (name, meta) => `Установить «${label(name)}»${meta ? ' · ' + installMeta(meta) : ''}`],
+    [/^(.+) installed(?: — (Built in|New|[\d\s,.]+ installs))?$/, (name, meta) => `«${label(name)}» установлен${meta ? ' · ' + installMeta(meta) : ''}`],
+    [/^View all (.{1,100})$/, name => `Показать всё: ${label(name)}`],
+    [/^Browse (.{1,100}) plugins$/, name => `Плагины: ${label(name)}`],
+    [/^Close (.{1,100})$/, name => `Закрыть «${label(name)}»`],
+    [/^(.{1,100}) settings$/, name => `Настройки плагина «${label(name)}»`],
+    [/^(\d+) agents?$/, n => plural(n, 'агент', 'агента', 'агентов')],
+    [/^(\d+) running$/, n => `В работе: ${n}`],
     [/^Hub (accepting|not accepting) · (\d+) in flight · used by (no machines|\d+ machines?)$/, (state, active, machines) => `Центр пула ${state === 'accepting' ? 'принимает запросы' : 'не принимает запросы'} · в работе: ${active} · ${machines === 'no machines' ? 'компьютеры не подключены' : plural(machines.split(' ')[0], 'компьютер', 'компьютера', 'компьютеров')}`],
     [/^Priority (\d+)$/, n => `Приоритет ${n}`],
     [/^Every (\d+) minutes?$/, n => `Раз в ${plural(n, 'минуту', 'минуты', 'минут')}`],

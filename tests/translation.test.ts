@@ -159,3 +159,14 @@ test('machine link actions translate without renaming the computer or changing n
  assert.equal(link.getAttribute('aria-label'),'Открыть компьютер «Work Mac»');assert.equal(link.textContent,'Work Mac');assert.equal(link.getAttribute('href'),'/settings/machines/host_demo');link.click();assert.equal(clicked,1);
  assert.equal(doc.querySelectorAll('a')[1].textContent,'General');assert.equal(doc.querySelectorAll('a')[1].title,'Open Project');run.stop();assert.equal(link.getAttribute('aria-label'),'Open Work Mac');
 });
+
+test('store card controls translate install counts, built-in states and plugin names together',()=>{
+ const doc=page('<button aria-label="Open Русский BB · Рутеза details">Details</button><button aria-label="Русский BB · Рутеза installed — New">Installed</button><button title="Install ACP providers — 1 001 installs">Install</button><a href="/plugins?shelf=x">View all New &amp; notable</a><button title="Русский BB · Рутеза settings">Settings</button>').window.document;
+ const run=localizeWindow(doc);const buttons=doc.querySelectorAll('button');
+ assert.equal(buttons[0].getAttribute('aria-label'),'Открыть описание «Русский BB · Рутеза»');
+ assert.equal(buttons[1].getAttribute('aria-label'),'«Русский BB · Рутеза» установлен · новинка');
+ assert.equal(buttons[2].title,'Установить «Агенты ACP» · 1 001 установка');
+ assert.equal(doc.querySelector('a')!.textContent,'Показать всё: Новое и интересное');
+ assert.equal(buttons[3].title,'Настройки плагина «Русский BB · Рутеза»');
+ run.stop();assert.equal(buttons[2].title,'Install ACP providers — 1 001 installs');
+});
