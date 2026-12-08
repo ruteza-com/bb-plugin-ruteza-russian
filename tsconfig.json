@@ -1,10 +1,13 @@
 {
   "compilerOptions": {
-    "strict": true,
     "target": "ES2022",
     "module": "ESNext",
-    "moduleResolution": "bundler",
+    "moduleResolution": "Bundler",
     "jsx": "react-jsx",
+    "strict": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
     "lib": [
       "ES2022",
       "DOM",
@@ -13,16 +16,11 @@
     "types": [
       "node"
     ],
-    "paths": {
-      "@/*": [
-        "./*"
-      ]
-    },
-    "noEmit": true,
-    "skipLibCheck": false
+    "noEmit": true
   },
   "include": [
     "*.ts",
-    "*.tsx"
+    "*.tsx",
+    "tests/*.ts"
   ]
 }

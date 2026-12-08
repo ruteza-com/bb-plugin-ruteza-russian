@@ -1,64 +1,31 @@
 {
   "name": "bb-plugin-ruteza-russian",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
+  "license": "MIT",
+  "author": {
+    "name": "Рутеза",
+    "url": "https://ruteza.com/"
+  },
+  "description": "Русский интерфейс BB от Рутезы: настройки, навигация и пояснения без сетевого перевода.",
   "engines": {
     "bb": ">=0.51.0",
     "bbPluginSdk": ">=0.6.216"
   },
   "bb": {
     "name": "Русский BB · Рутеза",
-    "description": "Русский интерфейс BB от Рутезы: навигация, настройки, подсказки и встроенные плагины.",
+    "description": "Русский интерфейс BB от Рутезы: настройки, навигация и пояснения без сетевого перевода.",
     "branding": {
       "icon": "Languages"
     },
     "server": "./server.ts",
     "app": "./app.tsx"
   },
-  "dependencies": {
-    "zod": "^4.6.7"
-  },
-  "devDependencies": {
-    "@get-bb/plugin-sdk": "0.6.216",
-    "@types/better-sqlite3": "^7.6.13",
-    "@types/jsdom": "^30.0.0",
-    "@types/node": "^26.6.11",
-    "@types/react": "^19.3.3",
-    "@types/react-dom": "^19.3.0",
-    "better-sqlite3": "^12.0.0",
-    "cron-parser": "^5.5.0",
-    "hono": "^4.11.9",
-    "jsdom": "^31.0.1",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "tsx": "^4.23.15",
-    "typescript": "^5.7.3"
-  },
-  "scripts": {
-    "build": "bb plugin build .",
-    "typecheck": "tsc --noEmit --skipLibCheck",
-    "test": "tsx --test tests/*.test.ts"
-  },
-  "license": "MIT",
-  "author": {
-    "name": "Рутеза",
-    "url": "https://ruteza.com/"
-  },
-  "allowScripts": {
-    "better-sqlite3": true
-  },
-  "contributors": [
-    {
-      "name": "Vitalli Fotich",
-      "url": "https://github.com/g94590"
-    }
-  ],
-  "description": "Русский интерфейс BB от Рутезы: навигация, настройки, подсказки и встроенные плагины.",
   "repository": {
     "type": "git",
     "url": "https://github.com/ruteza-com/bb-plugin-ruteza-russian.git"
   },
-  "homepage": "https://ruteza.com/?utm_source=bb&utm_medium=plugin&utm_campaign=russian_bb",
+  "homepage": "https://ruteza.com/rutezaai/russianbb/",
   "bugs": {
     "url": "https://github.com/ruteza-com/bb-plugin-ruteza-russian/issues"
   },
@@ -66,19 +33,31 @@
     "bb-plugin",
     "ruteza",
     "russian",
-    "localization",
-    "translation"
+    "localization"
   ],
   "bbMarketplace": {
     "category": "themes-and-appearance"
   },
+  "scripts": {
+    "build": "bb plugin build .",
+    "test": "tsx --test tests/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@get-bb/plugin-sdk": "0.6.216",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/jsdom": "^30.0.0",
+    "react": "^19.3.1",
+    "jsdom": "^31.0.1",
+    "tsx": "^4.23.15",
+    "typescript": "^5.7.3"
+  },
   "files": [
     "dist/",
-    "skills/",
-    "LICENSE",
     "README.md",
-    "Описание.md",
-    "PLUGIN_OVERVIEW.md",
-    "screenshots/"
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md",
+    "PLUGIN_OVERVIEW.md"
   ]
 }
