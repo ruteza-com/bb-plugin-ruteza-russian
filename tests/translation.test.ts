@@ -152,3 +152,10 @@ test('React text fragments translate as one sentence and track subsequent numeri
  pieces[3].data='2';await wait();assert.equal(para.textContent,'Центр пула принимает запросы · в работе: 2 · компьютеры не подключены');
  run.stop();assert.equal(para.textContent,'Hub accepting · 2 in flight · used by no machines');
 });
+
+test('machine link actions translate without renaming the computer or changing navigation',()=>{
+ const doc=page('<a href="/settings/machines/host_demo" aria-label="Open Work Mac">Work Mac</a><a href="/projects/p" title="Open Project">General</a>').window.document;
+ const link=doc.querySelector('a')!;let clicked=0;link.onclick=e=>{e.preventDefault();clicked++};const run=localizeWindow(doc);
+ assert.equal(link.getAttribute('aria-label'),'Открыть компьютер «Work Mac»');assert.equal(link.textContent,'Work Mac');assert.equal(link.getAttribute('href'),'/settings/machines/host_demo');link.click();assert.equal(clicked,1);
+ assert.equal(doc.querySelectorAll('a')[1].textContent,'General');assert.equal(doc.querySelectorAll('a')[1].title,'Open Project');run.stop();assert.equal(link.getAttribute('aria-label'),'Open Work Mac');
+});

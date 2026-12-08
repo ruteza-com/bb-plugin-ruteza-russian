@@ -41,7 +41,8 @@ export function localizeWindow(doc: Document, custom = '', keepNames = '') {
     const current = read();
     if (previous && current !== previous.rendered) previous = undefined;
     const source = previous?.original ?? current;
-    const translated = phraseKey(source) === 'New' && !customHasNew && owner instanceof view.Text && ['New', ...(previous?.rendered === 'Создать' ? ['Создать'] : [])].includes(phraseKey(owner.parentElement?.closest('button,[role="button"],[role="menuitem"]')?.textContent ?? ''))
+    const machineLink = owner instanceof view.Element && owner.matches('a[href^="/settings/machines/"]') && ['aria-label', 'title'].includes(slot) ? source.match(/^Open (.+)$/u) : null;
+    const translated = machineLink ? `Открыть компьютер «${machineLink[1]}»` : phraseKey(source) === 'New' && !customHasNew && owner instanceof view.Text && ['New', ...(previous?.rendered === 'Создать' ? ['Создать'] : [])].includes(phraseKey(owner.parentElement?.closest('button,[role="button"],[role="menuitem"]')?.textContent ?? ''))
       ? source.replace(/\S(?:[\s\S]*\S)?/u, 'Создать') : lexicon.get(source);
     if (translated === undefined || translated === source) {
       if (doc.location.pathname.startsWith('/settings') && /[A-Za-z]{3}/u.test(source) && !/[А-Яа-яЁё@]/u.test(source) && source.length < 1800 && !/https?:|\b[A-Za-z0-9_-]{30,}\b/u.test(source)) missed.add(phraseKey(source));
