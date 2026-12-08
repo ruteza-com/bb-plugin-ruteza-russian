@@ -1,3 +1,4 @@
+import {SupportCard,SupportSettings} from './support-app';
 import { useEffect, useState } from 'react';
 import { definePluginApp, useSettings } from '@get-bb/plugin-sdk/app';
 import { localizeWindow, type LanguageReport } from './localizer';
@@ -21,7 +22,7 @@ function RussianSettings() {
   const [report, setReport] = useState<LanguageReport>();
   const { values } = useSettings();
   return <section aria-label="Проверка русского интерфейса" style={{ display: 'grid', gap: 12 }}>
-    <p>Самостоятельный переводчик Рутезы. Версия 0.2.4. Встроенный словарь: {phraseCount} фраз.</p>
+    <p>Самостоятельный переводчик Рутезы. Версия 0.2.6. Встроенный словарь: {phraseCount} фраз.</p>
     <p>Перевод работает на этом компьютере без отправки текста во внешние сервисы. Код, терминалы, поля ввода и сообщения в чатах сохраняются.</p>
     <p>Состояние: {values?.rutezaEnabled === false ? 'выключен' : 'включён'}.</p>
     <button type="button" onClick={() => { active?.refresh(); setReport(active?.report()); }}>Проверить открытый раздел</button>
@@ -33,5 +34,7 @@ function RussianSettings() {
 }
 export default definePluginApp(app => {
   app.slots.experimental_appOverlay({ id: 'ruteza-language-lifecycle', component: TranslationLifecycle });
+  app.slots.experimental_appOverlay({id:'ruteza-github-support',component:SupportCard});
+  app.slots.settingsSection({id:'ruteza-github-support-settings',title:'Поддержать Русский BB',component:SupportSettings});
   app.slots.settingsSection({ id: 'ruteza-language-report', title: 'Русский BB · Рутеза', component: RussianSettings });
 });

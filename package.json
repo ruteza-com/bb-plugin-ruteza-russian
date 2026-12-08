@@ -1,6 +1,6 @@
 {
   "name": "bb-plugin-ruteza-russian",
-  "version": "0.2.5",
+  "version": "0.2.6",
   "type": "module",
   "license": "MIT",
   "author": {
@@ -66,5 +66,8 @@
     "PLUGIN_OVERVIEW.md",
     "icon.svg",
     "Изображения/"
-  ]
+  ],
+  "dependencies": {
+    "zod": "4.6.7"
+  }
 }
