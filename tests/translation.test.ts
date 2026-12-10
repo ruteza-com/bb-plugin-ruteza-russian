@@ -234,3 +234,17 @@ test('an overview starting with a command translates without inserting text befo
  assert.equal(doc.querySelector('code')!.textContent,'bb account status');run.stop();
  assert.match(doc.querySelector('p')!.textContent!,/^bb account status shows the account/);
 });
+
+
+test('catalog install labels support Cyrillic and conflict warnings preserve source paths', () => {
+ const lexicon=createLexicon();
+ assert.equal(lexicon.get('Install Рутеза ID — New'),'Установить «Рутеза ID» · новинка');
+ assert.equal(lexicon.get('Install Рутеза ID'),'Установить «Рутеза ID»');
+ assert.match(lexicon.get('remove the installed “ruteza-id” to install this one.')!,/уже установлен из другого источника/);
+ const source='/Users/example/Плагин ID';
+ assert.ok(lexicon.get(`Another plugin with the ID “ruteza-id” is installed from ${source}. Remove it to install this one.`)!.includes(source));
+ const dom=page('<button aria-label="Русский BB · Рутеза installed — New"><span>New</span></button><button aria-label="Install Рутеза ID — New"><span>New</span></button><button>New</button>');
+ const run=localizeWindow(dom.window.document);run.refresh();
+ assert.deepEqual([...dom.window.document.querySelectorAll('button')].map(b=>b.textContent),['Новинка','Новинка','Создать']);run.stop();
+ assert.deepEqual([...dom.window.document.querySelectorAll('button')].map(b=>b.textContent),['New','New','New']);
+});

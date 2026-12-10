@@ -1,1 +1,73 @@
-{"type":"module"}
+{
+  "name": "bb-plugin-ruteza-russian",
+  "version": "0.2.9",
+  "type": "module",
+  "license": "MIT",
+  "author": {
+    "name": "Ruteza",
+    "url": "https://ruteza.com/"
+  },
+  "description": "Настройки, навигация и подсказки BB на русском. Локально, бесплатно, без отправки текста во внешние сервисы.",
+  "engines": {
+    "bb": ">=0.51.0",
+    "bbPluginSdk": ">=0.6.216"
+  },
+  "bb": {
+    "name": "Русский BB · Рутеза",
+    "description": "Настройки, навигация и подсказки BB на русском. Локально, бесплатно, без отправки текста во внешние сервисы.",
+    "branding": {
+      "icon": "./icon.svg"
+    },
+    "server": "./server.ts",
+    "app": "./app.tsx"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ruteza-com/bb-plugin-ruteza-russian.git"
+  },
+  "homepage": "https://ruteza.com/ruteza-ai/russian-bb/",
+  "bugs": {
+    "url": "https://github.com/ruteza-com/bb-plugin-ruteza-russian/issues"
+  },
+  "keywords": [
+    "bb-plugin",
+    "ruteza",
+    "russian",
+    "localization"
+  ],
+  "bbMarketplace": {
+    "category": "themes-and-appearance",
+    "screenshots": [
+      "./Изображения/Обложка BB.png",
+      "./Изображения/BB на русском.jpg",
+      "./Изображения/Настройки переводчика.jpg"
+    ]
+  },
+  "scripts": {
+    "build": "bb plugin build .",
+    "test": "tsx --test tests/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@get-bb/plugin-sdk": "0.6.216",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/jsdom": "^30.0.0",
+    "react": "^19.3.1",
+    "jsdom": "^31.0.1",
+    "tsx": "^4.23.15",
+    "typescript": "^5.7.3"
+  },
+  "files": [
+    "dist/",
+    "README.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md",
+    "PLUGIN_OVERVIEW.md",
+    "icon.svg",
+    "Изображения/"
+  ],
+  "dependencies": {
+    "zod": "4.6.7"
+  }
+}

@@ -5,6 +5,8 @@ const plural = (n: string, one: string, few: string, many: string) => {
 export function variableLabel(source: string, label: (value: string) => string = value => value): string | undefined {
   const installMeta = (value: string) => value === 'Built in' ? 'встроенный плагин' : value === 'New' ? 'новинка' : plural(value.replace(/ installs$/, ''), 'установка', 'установки', 'установок');
   const rules: [RegExp, (...args: string[]) => string][] = [
+    [/^Another plugin with the ID [“"]([^”"]+)[”"] is installed from (.+)\. Remove it to install this one\.$/u, (id, path) => `Плагин «${id}» уже установлен из ${path}. Для перехода на каталог сначала сохраните его данные и замените источник установки.`],
+    [/^remove the installed [“"]([^”"]+)[”"] to install this one\.$/u, id => `«${id}» уже установлен из другого источника. Для перехода на каталог сначала сохраните данные установленной версии.`],
     [/^(.{1,150}) screenshots$/, name => `Снимки экрана: ${label(name)}`],
     [/^(.{1,150}) screenshot (\d+)$/, (name, n) => `${label(name)} — снимок ${n}`],
     [/^Screenshot (\d+) of (\d+)$/, (n, total) => `Снимок ${n} из ${total}`],
@@ -19,7 +21,7 @@ export function variableLabel(source: string, label: (value: string) => string =
     [/^(.{1,150}) is included with (.{1,150}) \((bb|Codex) plugin\)$/, (name, plugin, kind) => `${name} входит в плагин ${kind === 'bb' ? 'BB' : 'Codex'} «${label(plugin)}»`],
 
     [/^Open (.{1,120}) details$/, name => `Открыть описание «${label(name)}»`],
-    [/^Install ([A-Za-z0-9][^!?;,]{0,119}?)(?: — (Built in|New|[\d\s,.]+ installs))?$/, (name, meta) => `Установить «${label(name)}»${meta ? ' · ' + installMeta(meta) : ''}`],
+    [/^Install ([\p{L}\p{N}][^!?;,]{0,119}?)(?: — (Built in|New|[\d\s,.]+ installs))?$/u, (name, meta) => `Установить «${label(name)}»${meta ? ' · ' + installMeta(meta) : ''}`],
     [/^(.+) installed(?: — (Built in|New|[\d\s,.]+ installs))?$/, (name, meta) => `«${label(name)}» установлен${meta ? ' · ' + installMeta(meta) : ''}`],
     [/^View all (.{1,100})$/, name => `Показать всё: ${label(name)}`],
     [/^Browse (.{1,100}) plugins$/, name => `Плагины: ${label(name)}`],
